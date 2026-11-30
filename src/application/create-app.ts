@@ -20,6 +20,7 @@ import { routes as createFamiliaRoutes } from './familia'
 import { routes as createFaseSucessionalRoutes } from './faseSucessional'
 import { routes as createLembreteRoutes } from './lembrete'
 import { routes as createLocalColetaRoutes } from './localColeta'
+import { createDocsRouter, DOCS_PATH } from './openapi/docsRouter'
 import { routes as createPaisRoutes } from './pais'
 import { assertCookieSafeOrigins } from './parseCorsOrigins'
 import { routes as createReinoRoutes } from './reino'
@@ -127,8 +128,8 @@ export function createApp({
         })
       }
     })
-    // .use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec))
-    // .use('/fotos', express.static(upload))
+    // Documentação interativa (Swagger UI) da API v1 e das rotas legadas
+    .use(DOCS_PATH, createDocsRouter())
     .use(
       '/assets',
       express.static(assets, {

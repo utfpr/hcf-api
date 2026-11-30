@@ -95,6 +95,17 @@ Server is running on port 3000
 
 Confira com `GET http://localhost:3000/health` (`{ "status": "OK" }`).
 
+## Documentação da API (Swagger)
+
+Com o servidor rodando, acesse <http://localhost:3000/api/docs>. O seletor no topo alterna entre:
+
+| Definição | JSON | Fonte |
+|-----------|------|-------|
+| API v1 | `/api/docs/v1.json` | `src/application/openapi/` (schemas em `components.ts`, rotas em `paths/`) |
+| API legada | `/api/docs/legado.json` | comentários `@swagger` em `src/routes/*.js` (definição base em `src/config/swagger-legado.json`) |
+
+Ao criar ou alterar uma rota v1, atualize o arquivo correspondente em `src/application/openapi/paths/`. Na imagem de produção (sem `src/`), a especificação legada é gerada pelo `yarn build` em `dist/openapi-legado.json`.
+
 ## Scripts
 
 | Comando | Função |
