@@ -1,6 +1,7 @@
-import { rmSync } from 'node:fs'
+import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { build } from 'esbuild'
 import { globSync } from 'glob'
+import swaggerJSDoc from 'swagger-jsdoc'
 
 rmSync('dist', { recursive: true, force: true })
 
@@ -28,3 +29,9 @@ await build({
     '.csv': 'copy',
   }
 })
+
+// A imagem de produção não leva `src/`, então a especificação OpenAPI das
+// rotas legadas (comentários @swagger em src/routes) é gerada aqui.
+const legacyDefinition = JSON.parse(readFileSync('src/config/swagger-legado.json', 'utf-8'))
+const legacySpec = swaggerJSDoc({ definition: legacyDefinition, apis: ['./src/routes/*.js'] })
+writeFileSync('dist/openapi-legado.json', JSON.stringify(legacySpec))
