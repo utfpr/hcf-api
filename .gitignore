@@ -25,3 +25,5 @@ npm-debug.log
 NOTES.md
 
 .agents/skills/pr-review/
+
+.DS_Store
