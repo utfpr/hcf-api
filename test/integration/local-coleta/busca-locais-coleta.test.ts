@@ -79,15 +79,16 @@ describe('GET /api/v1/locais-coleta/:localColetaId', () => {
   })
 
   test('retorna 400 para id não numérico ou negativo', async () => {
-    const respostas = await Promise.all([
-      getAuthorized('/api/v1/locais-coleta/invalido').expect(400),
-      getAuthorized('/api/v1/locais-coleta/-12').expect(400),
-      getAuthorized('/api/v1/locais-coleta/0').expect(400),
-      getAuthorized('/api/v1/locais-coleta/2147483648').expect(400),
-      getAuthorized('/api/v1/locais-coleta/9007199254740993').expect(400)
-    ])
+    const caminhos = [
+      '/api/v1/locais-coleta/invalido',
+      '/api/v1/locais-coleta/-12',
+      '/api/v1/locais-coleta/0',
+      '/api/v1/locais-coleta/2147483648',
+      '/api/v1/locais-coleta/9007199254740993'
+    ]
 
-    for (const resposta of respostas) {
+    for (const caminho of caminhos) {
+      const resposta = await getAuthorized(caminho).expect(400)
       const body = resposta.body as { error: { message: string } }
       expect(body.error.message).toMatch(/localColetaId inválido/i)
     }
