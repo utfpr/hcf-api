@@ -26,6 +26,7 @@ import { assertCookieSafeOrigins } from './parseCorsOrigins'
 import { routes as createReinoRoutes } from './reino'
 import { routes as createRelevoRoutes } from './relevo'
 import { routes as createSoloRoutes } from './solo'
+import { routes as createUploadLoteRoutes } from './uploadLote'
 import { routes as createUsuarioSessaoRoutes } from './usuarioSessao'
 import { routes as createVegetacaoRoutes } from './vegetacao'
 
@@ -95,6 +96,7 @@ export function createApp({
     ...createExpedicoesRoutes(knex),
     ...createLembreteRoutes(knex),
     ...createLocalColetaRoutes(knex),
+    ...createUploadLoteRoutes(knex),
     ...createUsuarioSessaoRoutes(knex)
   ]
   const uploadsStatic = express.static(upload, {

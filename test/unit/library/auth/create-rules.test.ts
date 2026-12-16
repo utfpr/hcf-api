@@ -31,7 +31,8 @@ const writerRules = [
   { action: 'delete', resource: 'Relevo' },
   { action: 'create', resource: 'LocalColeta' },
   { action: 'update', resource: 'LocalColeta' },
-  { action: 'delete', resource: 'LocalColeta' }
+  { action: 'delete', resource: 'LocalColeta' },
+  { action: 'create', resource: 'Upload' }
 ]
 
 const expedicaoReads = [
@@ -136,5 +137,29 @@ describe('createRules', () => {
           .not.toContainEqual({ action, resource: 'LocalColeta' })
       }
     }
+  })
+
+  test('grants Upload access, shared by individual and batch flows, only to curador and operador', () => {
+    for (const tipo_usuario_id of [1, 2]) {
+      expect(createRules({ id: tipo_usuario_id, tipo_usuario_id }))
+        .toContainEqual({ action: 'create', resource: 'Upload' })
+    }
+
+    for (const tipo_usuario_id of [
+      3,
+      4,
+      99
+    ]) {
+      expect(createRules({ id: tipo_usuario_id, tipo_usuario_id }))
+        .not.toContainEqual({ action: 'create', resource: 'Upload' })
+    }
+
+    expect(createRules()).not.toContainEqual({ action: 'create', resource: 'Upload' })
+  })
+
+  test('does not add a batch-specific permission', () => {
+    const uploadRules = createRules({ id: 1, tipo_usuario_id: 1 }).filter(rule => rule.resource === 'Upload')
+
+    expect(uploadRules).toEqual([{ action: 'create', resource: 'Upload' }])
   })
 })
