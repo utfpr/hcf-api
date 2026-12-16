@@ -91,6 +91,17 @@ export default app => {
      *                 type: string
      *               pais_id:
      *                 type: integer
+     *     responses:
+     *       200:
+     *         description: Estado atualizado com sucesso
+     *       '400':
+     *         $ref: '#/components/responses/BadRequest'
+     *       '401':
+     *         $ref: '#/components/responses/Unauthorized'
+     *       '403':
+     *         $ref: '#/components/responses/Forbidden'
+     *       404:
+     *         $ref: '#/components/responses/NotFound'
      *   delete:
      *     summary: Desativa um estado
      *     tags: [Estados]

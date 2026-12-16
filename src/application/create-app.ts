@@ -16,21 +16,31 @@ import { routes as createEstadoRoutes } from './estado'
 import { routes as createEventoRoutes } from './evento'
 import { routes as createEvidenciaRoutes } from './evidencia'
 import { routes as createExpedicoesRoutes } from './expedicao'
+import { routes as createFamiliaRoutes } from './familia'
 import { routes as createFaseSucessionalRoutes } from './faseSucessional'
 import { routes as createLembreteRoutes } from './lembrete'
+import { routes as createLocalColetaRoutes } from './localColeta'
+import { createDocsRouter, DOCS_PATH } from './openapi/docsRouter'
 import { routes as createPaisRoutes } from './pais'
 import { assertCookieSafeOrigins } from './parseCorsOrigins'
+import { routes as createReinoRoutes } from './reino'
 import { routes as createRelevoRoutes } from './relevo'
 import { routes as createSoloRoutes } from './solo'
 import { routes as createUsuarioSessaoRoutes } from './usuarioSessao'
 import { routes as createVegetacaoRoutes } from './vegetacao'
 
+/**
+ * Parâmetros de configuração de CORS para a aplicação.
+ */
 interface CorsParameters {
   origins: string | string[]
   methods: string[]
   allowedHeaders: string[]
 }
 
+/**
+ * Dependências e opções de inicialização da aplicação Express.
+ */
 interface Parameters {
   logger: Logger
   cors: CorsParameters
@@ -60,11 +70,21 @@ const securityConfig = {
   }
 }
 
+/**
+ * Cria e configura a instância principal da aplicação Express (ExpressApplication).
+ * Registra cabeçalhos de segurança (Helmet), políticas de CORS com suporte a credenciais,
+ * rotas de health check, roteamento de arquivos estáticos, rotas da API v1 e roteador legado.
+ *
+ * @param params Parâmetros de inicialização contendo instâncias do Logger, Knex, CORS e rotas legadas.
+ * @returns Instância configurada de ExpressApplication pronta para inicialização.
+ */
 export function createApp({
   logger, cors, knex, legacyRouter
 }: Parameters) {
   const routes: Route[] = [
     ...createPaisRoutes(knex),
+    ...createReinoRoutes(knex),
+    ...createFamiliaRoutes(knex),
     ...createEstadoRoutes(knex),
     ...createEventoRoutes(knex),
     ...createSoloRoutes(knex),
@@ -74,6 +94,7 @@ export function createApp({
     ...createEvidenciaRoutes(knex),
     ...createExpedicoesRoutes(knex),
     ...createLembreteRoutes(knex),
+    ...createLocalColetaRoutes(knex),
     ...createUsuarioSessaoRoutes(knex)
   ]
   const uploadsStatic = express.static(upload, {
@@ -84,6 +105,7 @@ export function createApp({
       res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
     }
   })
+  // Garante que não sejam usadas origens curinga ('*') para permitir o envio seguro de cookies HTTP-only (ex.: refresh tokens) via CORS com credentials: true.
   const origins = assertCookieSafeOrigins(cors.origins)
   const application = new ExpressApplication({ logger })
 
@@ -106,8 +128,8 @@ export function createApp({
         })
       }
     })
-    // .use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec))
-    // .use('/fotos', express.static(upload))
+    // Documentação interativa (Swagger UI) da API v1 e das rotas legadas
+    .use(DOCS_PATH, createDocsRouter())
     .use(
       '/assets',
       express.static(assets, {

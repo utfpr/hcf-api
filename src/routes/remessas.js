@@ -91,7 +91,7 @@ export default app => {
      *         name: numero_remessa
      *         schema:
      *           type: string
-     *         description:
+     *         description: Filtrar pelo número da remessa
      *       - in: query
      *         name: numero_tombo
      *         schema:

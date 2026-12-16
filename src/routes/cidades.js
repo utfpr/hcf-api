@@ -66,15 +66,65 @@ export default app => {
     /**
      * @swagger
      * /cidades/{cidadeId}:
+     *   parameters:
+     *     - in: path
+     *       name: cidadeId
+     *       required: true
+     *       schema:
+     *         type: integer
+     *       description: ID da cidade
      *   get:
      *     summary: Busca uma cidade pelo ID
      *     tags: [Cidades]
+     *     description: 'Permissão: Curador, Operador ou Identificador.'
+     *     responses:
+     *       200:
+     *         description: Cidade encontrada
+     *       '401':
+     *         $ref: '#/components/responses/Unauthorized'
+     *       '403':
+     *         $ref: '#/components/responses/Forbidden'
+     *       404:
+     *         $ref: '#/components/responses/NotFound'
      *   put:
      *     summary: Atualiza uma cidade
      *     tags: [Cidades]
+     *     description: 'Permissão: Curador ou Operador.'
+     *     requestBody:
+     *       required: true
+     *       content:
+     *         application/json:
+     *           schema:
+     *             type: object
+     *             properties:
+     *               nome:
+     *                 type: string
+     *               estado_id:
+     *                 type: integer
+     *     responses:
+     *       200:
+     *         description: Cidade atualizada com sucesso
+     *       '400':
+     *         $ref: '#/components/responses/BadRequest'
+     *       '401':
+     *         $ref: '#/components/responses/Unauthorized'
+     *       '403':
+     *         $ref: '#/components/responses/Forbidden'
+     *       404:
+     *         $ref: '#/components/responses/NotFound'
      *   delete:
      *     summary: Desativa uma cidade
      *     tags: [Cidades]
+     *     description: 'Permissão: Curador ou Operador.'
+     *     responses:
+     *       204:
+     *         description: Cidade desativada com sucesso
+     *       '401':
+     *         $ref: '#/components/responses/Unauthorized'
+     *       '403':
+     *         $ref: '#/components/responses/Forbidden'
+     *       404:
+     *         $ref: '#/components/responses/NotFound'
      */
     app.route('/cidades/:cidadeId')
         .get([

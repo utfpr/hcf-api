@@ -11,7 +11,9 @@ const publicReads = [
   { action: 'read', resource: 'Estado' },
   { action: 'read', resource: 'Vegetacao' },
   { action: 'read', resource: 'FaseSucessional' },
-  { action: 'read', resource: 'Relevo' }
+  { action: 'read', resource: 'Relevo' },
+  { action: 'read', resource: 'Reino' },
+  { action: 'read', resource: 'Familia' }
 ]
 
 const writerRules = [
@@ -26,7 +28,10 @@ const writerRules = [
   { action: 'delete', resource: 'Solo' },
   { action: 'create', resource: 'Relevo' },
   { action: 'update', resource: 'Relevo' },
-  { action: 'delete', resource: 'Relevo' }
+  { action: 'delete', resource: 'Relevo' },
+  { action: 'create', resource: 'LocalColeta' },
+  { action: 'update', resource: 'LocalColeta' },
+  { action: 'delete', resource: 'LocalColeta' }
 ]
 
 const expedicaoReads = [
@@ -57,6 +62,14 @@ describe('createRules', () => {
     expect(createRules(undefined)).toEqual(publicReads)
   })
 
+  test('grants public read access to Reino', () => {
+    expect(createRules()).toContainEqual({ action: 'read', resource: 'Reino' })
+  })
+
+  test('grants public read access to Familia', () => {
+    expect(createRules()).toContainEqual({ action: 'read', resource: 'Familia' })
+  })
+
   test('grants curador and operador write permissions', () => {
     for (const user of [
       { id: 1, tipo_usuario_id: 1 },
@@ -66,6 +79,7 @@ describe('createRules', () => {
         ...publicReads,
         { action: 'read', resource: 'UsuarioSessao' },
         ...expedicaoReads,
+        { action: 'read', resource: 'LocalColeta' },
         ...writerRules,
         ...expedicaoWrites
       ])
@@ -73,15 +87,54 @@ describe('createRules', () => {
   })
 
   test('grants other authenticated users public reads and UsuarioSessao', () => {
-    for (const user of [
-      { id: 3, tipo_usuario_id: 3 },
-      { id: 99, tipo_usuario_id: 99 }
-    ]) {
+    for (const user of [{ id: 99, tipo_usuario_id: 99 }]) {
       expect(createRules(user)).toEqual([
         ...publicReads,
         { action: 'read', resource: 'UsuarioSessao' },
         ...expedicaoReads
       ])
+    }
+  })
+
+  test('grants LocalColeta read only to legacy reader roles', () => {
+    const readers = [
+      1,
+      2,
+      3,
+      4
+    ]
+    for (const tipo_usuario_id of readers) {
+      expect(createRules({ id: tipo_usuario_id, tipo_usuario_id }))
+        .toContainEqual({ action: 'read', resource: 'LocalColeta' })
+    }
+
+    expect(createRules()).not.toContainEqual({ action: 'read', resource: 'LocalColeta' })
+    expect(createRules({ id: 99, tipo_usuario_id: 99 }))
+      .not.toContainEqual({ action: 'read', resource: 'LocalColeta' })
+  })
+
+  test('grants LocalColeta write permissions only to curador and operador', () => {
+    const writes = [
+      'create',
+      'update',
+      'delete'
+    ]
+    for (const tipo_usuario_id of [1, 2]) {
+      for (const action of writes) {
+        expect(createRules({ id: tipo_usuario_id, tipo_usuario_id }))
+          .toContainEqual({ action, resource: 'LocalColeta' })
+      }
+    }
+
+    for (const tipo_usuario_id of [
+      3,
+      4,
+      99
+    ]) {
+      for (const action of writes) {
+        expect(createRules({ id: tipo_usuario_id, tipo_usuario_id }))
+          .not.toContainEqual({ action, resource: 'LocalColeta' })
+      }
     }
   })
 })
