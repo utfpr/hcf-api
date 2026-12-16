@@ -107,6 +107,7 @@ export function createRules(user?: RulesUser): Rule<Resource, Action>[] {
       { action: 'create', resource: 'LocalColeta' },
       { action: 'update', resource: 'LocalColeta' },
       { action: 'delete', resource: 'LocalColeta' },
+      { action: 'create', resource: 'Upload' },
       { action: 'create', resource: 'Expedicao' },
       { action: 'update', resource: 'Expedicao' },
       { action: 'delete', resource: 'Expedicao' },

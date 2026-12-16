@@ -62,6 +62,7 @@
 		"react-dom": "19.2.0",
 		"request": "2.88.2",
 		"sequelize": "^4.38.0",
+		"sharp": "^0.35.6",
 		"swagger-jsdoc": "6.2.8",
 		"swagger-ui-express": "5.0.1",
 		"throttled-queue": "3.0.0",
